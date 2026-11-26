@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -111,5 +112,16 @@ public class OrdenController {
         .mapToLong(o -> o.getMontoTotal()).sum();
 
         return ResponseEntity.ok(total);
+    }
+
+    @Operation(summary = "Cambiar el estado de una orden", description = "Permite pasar una orden a PAGADO, FINALIZADO o CANCELADO. Se envía {\"status\":\"PAGADO\"} en el cuerpo.")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Estado modificado con éxito"),
+        @ApiResponse(responseCode = "404", description = "No se encontró la orden", content = @Content)
+    })
+    @PatchMapping("/{id}")
+    public ResponseEntity<Orden> actualizarStatus(@PathVariable Long id, @RequestBody java.util.Map<String, String> cambios){
+        String nuevoEstado = cambios.get("status");
+        return ResponseEntity.ok(vs.actualizarStatus(id, nuevoEstado));
     }
 }

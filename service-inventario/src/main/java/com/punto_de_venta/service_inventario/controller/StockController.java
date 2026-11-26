@@ -5,9 +5,12 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -88,5 +91,36 @@ public class StockController {
     public ResponseEntity<Long> contarAlertasBajoStock(){
         Long cantidad = (long) is.alertaBajoStock().size();
         return ResponseEntity.ok(cantidad);
+    }
+
+    @Operation(summary = "Crear un registro de stock", description = "Se usa al crear un producto nuevo en el catálogo. El id lo asigna la base de datos.")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Registro creado con éxito"),
+        @ApiResponse(responseCode = "400", description = "Datos inválidos o el producto ya tiene stock", content = @Content)
+    })
+    @PostMapping
+    public ResponseEntity<Stock> crearStock(@RequestBody Stock stock){
+        return ResponseEntity.ok(is.crearStock(stock));
+    }
+
+    @Operation(summary = "Actualizar un registro de stock", description = "Reemplaza la cantidad y el stock mínimo del registro indicado.")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Registro modificado con éxito"),
+        @ApiResponse(responseCode = "404", description = "No se encontró el registro", content = @Content)
+    })
+    @PutMapping("/{id}")
+    public ResponseEntity<Stock> actualizarStock(@PathVariable Long id, @RequestBody Stock stock){
+        return ResponseEntity.ok(is.actualizarStock(id, stock));
+    }
+
+    @Operation(summary = "Eliminar un registro de stock", description = "Se usa al eliminar un producto del catálogo.")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "204", description = "Registro eliminado"),
+        @ApiResponse(responseCode = "404", description = "No se encontró el registro", content = @Content)
+    })
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> eliminarStock(@PathVariable Long id){
+        is.eliminarStock(id);
+        return ResponseEntity.noContent().build();
     }
 }

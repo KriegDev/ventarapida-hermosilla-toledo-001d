@@ -3,9 +3,12 @@ package com.punto_de_venta.service_auth.model;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -41,4 +44,16 @@ public class Usuario {
     @NotBlank(message = "La contraseña no puede estar vacía")
     @Column(name = "contrasena", nullable = false)
     private String contrasena;
+
+    /**
+     * Rol del usuario (Administrador, Vendedor, Cliente).
+     *
+     * Se agregó para la Evaluación Parcial 3: antes el rol existía como entidad
+     * suelta pero no estaba conectado a nadie, así que el token JWT viajaba
+     * siempre con la lista de roles vacía y el backend no podía restringir nada.
+     */
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "id_rol")
+    @Schema(description = "Rol asignado al usuario", example = "Administrador")
+    private Rol rol;
 }

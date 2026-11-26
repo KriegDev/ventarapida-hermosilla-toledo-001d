@@ -41,7 +41,7 @@ public class InventarioService {
             throw new RuntimeException("Operación detenida: el producto " + idProd + "No se encuentra en el catálogo");
         }
 
-        Stock stockActual = stockRepository.findById(idProd).orElseGet(
+        Stock stockActual = stockRepository.findFirstByIdProducto(idProd).orElseGet(
                 () -> {
                     Stock nuevoStock = new Stock();
                     nuevoStock.setIdProducto(idProd);
@@ -153,5 +153,58 @@ public class InventarioService {
     stocks.forEach(this::stockConProducto); 
     return stocks;
 }
+
+    // --- ALTA, MODIFICACIÓN Y BORRADO DE STOCK ---
+    // Se agregaron para la Evaluación Parcial 3: el panel de productos crea y
+    // elimina el registro de stock cuando se crea o borra un producto.
+
+    @Transactional
+    public Stock crearStock(Stock stock) {
+        if (stock.getIdProducto() == null) {
+            throw new RuntimeException("Falta indicar el producto del stock.");
+        }
+
+        Optional<Stock> yaExiste = stockRepository.findFirstByIdProducto(stock.getIdProducto());
+        if (yaExiste.isPresent()) {
+            throw new RuntimeException("Ese producto ya tiene un registro de stock.");
+        }
+
+        // El id lo asigna la base de datos, nunca el navegador.
+        stock.setId(null);
+        stock.setDatosProducto(null);
+        if (stock.getCantidad() == null) {
+            stock.setCantidad(BigDecimal.valueOf(0));
+        }
+        if (stock.getStockMinimo() == null) {
+            stock.setStockMinimo(BigDecimal.valueOf(5));
+        }
+
+        return stockConProducto(stockRepository.save(stock));
+    }
+
+    @Transactional
+    public Stock actualizarStock(Long id, Stock datos) {
+        Stock stock = stockRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("El stock no existe con ID: " + id));
+
+        if (datos.getCantidad() != null) {
+            stock.setCantidad(datos.getCantidad());
+        }
+        if (datos.getStockMinimo() != null) {
+            stock.setStockMinimo(datos.getStockMinimo());
+        }
+        if (datos.getIdProducto() != null) {
+            stock.setIdProducto(datos.getIdProducto());
+        }
+
+        return stockConProducto(stockRepository.save(stock));
+    }
+
+    public void eliminarStock(Long id) {
+        if (!stockRepository.existsById(id)) {
+            throw new RuntimeException("El stock no existe con ID: " + id);
+        }
+        stockRepository.deleteById(id);
+    }
 
 }

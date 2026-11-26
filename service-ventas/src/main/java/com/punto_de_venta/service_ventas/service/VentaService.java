@@ -32,6 +32,10 @@ public class VentaService {
     public Orden procesarVenta(Orden orden){
         Long totalOrden = 0L;
 
+        // Estado que pidió la pantalla (el punto de venta manda "PAGADO"
+        // porque cobra en el momento; la tienda manda "PENDIENTE_PAGO").
+        String estadoSolicitado = orden.getStatus();
+
         for (Detalle detalle : orden.getDetalles()) {
             detalle.setOrden(orden);
 
@@ -41,7 +45,15 @@ public class VentaService {
             .bodyToMono(ProductoDTO.class).block();
 
             if (prod != null) {
-                detalle.setPrecioUnitario(prod.getPrecioBase());
+                // El catálogo guarda el precio base, pero la tienda y el punto de
+                // venta muestran ese precio con un 10 % de descuento (lo calcula
+                // lib/api.js en el frontend). Para que el cliente pague lo que
+                // vio en pantalla, aquí se aplica la MISMA regla.
+                // Se usa aritmética entera (x * 9 / 10) para no redondear nunca.
+                Long precioBase = (prod.getPrecioBase() != null) ? prod.getPrecioBase() : 0L;
+                Long precioConDescuento = precioBase * 9 / 10;
+
+                detalle.setPrecioUnitario(precioConDescuento);
                 detalle.setDatosProducto(prod);
             }
 
@@ -72,8 +84,15 @@ public class VentaService {
             .retrieve()
             .bodyToMono(Void.class).block();
 
-            orden.setStatus("PENDIENTE_PAGO");
-
+            // Si la pantalla pidió un estado concreto y el pago salió bien, se
+            // respeta; antes se forzaba siempre PENDIENTE_PAGO y una venta
+            // cobrada en el mesón quedaba como pendiente (y no sumaba en el
+            // total recaudado del panel).
+            if (estadoSolicitado != null && !estadoSolicitado.isBlank()) {
+                orden.setStatus(estadoSolicitado);
+            } else {
+                orden.setStatus("PENDIENTE_PAGO");
+            }
         } catch (Exception e){
             orden.setStatus("Pago Rechazado");
             throw new RuntimeException("Venta Cancelada: Error en la pasarela de pago "+e.getMessage());
@@ -123,5 +142,26 @@ public class VentaService {
         List<Orden> listaOrdenes = ordenRepository.findAll();
         listaOrdenes.forEach(this::enriquecerOrden);
         return listaOrdenes;
+    }
+
+    /**
+     * Cambia el estado de una orden (por ejemplo a PAGADO, FINALIZADO o
+     * CANCELADO).
+     *
+     * Se agregó para la Evaluación Parcial 3: el panel podía cobrar y anular
+     * una venta, pero el backend no tenía ninguna forma de guardar ese cambio
+     * de estado.
+     */
+    @Transactional
+    public Orden actualizarStatus(Long id, String status) {
+        Orden orden = ordenRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Orden no encontrada con ID: " + id));
+
+        if (status == null || status.isBlank()) {
+            throw new RuntimeException("Debe indicar el nuevo estado de la orden.");
+        }
+
+        orden.setStatus(status);
+        return ordenRepository.save(orden);
     }
 }

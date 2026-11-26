@@ -1,0 +1,17 @@
+# Carpetas generadas al compilar y ejecutar (no deben versionarse)
+
+# Salida de Maven (cada microservicio tiene la suya)
+target/
+
+# Registros que genera iniciar-servicios.ps1
+logs/
+
+# Archivos del sistema y del editor
+.DS_Store
+Thumbs.db
+*.log
+.env
+
+# Nota: si alguna de estas carpetas ya estaba versionada antes de crear este
+# archivo, Git la seguirá siguiendo hasta que se saque del índice con:
+#   git rm -r --cached <carpeta>

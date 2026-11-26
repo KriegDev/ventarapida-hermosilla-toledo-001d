@@ -1,5 +1,6 @@
 package com.punto_de_venta.service_auth.service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -40,7 +41,13 @@ public class AuthService {
         System.out.println("Usuario encontrado en BD: " + user.getNombreUsuario());
 
         if (passwordEncoder.matches(password, user.getContrasena())) {
-            return jwtService.generarToken(username, List.of());
+            // Antes se enviaba List.of() (lista vacía), así que el token viajaba
+            // sin roles y el backend no podía restringir ningún recurso.
+            List<String> roles = new ArrayList<>();
+            if (user.getRol() != null && user.getRol().getNombre() != null) {
+                roles.add(user.getRol().getNombre());
+            }
+            return jwtService.generarToken(username, roles);
         }
 
         throw new RuntimeException("Credenciales inválidas");
