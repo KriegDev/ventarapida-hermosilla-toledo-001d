@@ -23,12 +23,16 @@ public class UsuarioDTO {
     @Schema(description = "Rol asignado", example = "Administrador")
     private Rol rol;
 
+    @Schema(description = "Indica si el usuario está activo en el panel", example = "true")
+    private Boolean activo;
+
     public UsuarioDTO() {
     }
 
-    public UsuarioDTO(Long id, String nombreUsuario, Rol rol) {
+    public UsuarioDTO(Long id, String nombreUsuario, Rol rol, Boolean activo) {
         this.id = id;
         this.nombreUsuario = nombreUsuario;
         this.rol = rol;
+        this.activo = activo;
     }
 }

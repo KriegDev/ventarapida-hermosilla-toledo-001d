@@ -56,4 +56,15 @@ public class Usuario {
     @JoinColumn(name = "id_rol")
     @Schema(description = "Rol asignado al usuario", example = "Administrador")
     private Rol rol;
+
+    /**
+     * Indica si el usuario está habilitado en el panel.
+     *
+     * Se agregó para la Evaluación Parcial 3: el panel permitía "desactivar"
+     * usuarios, pero la entidad no tenía el campo y el cambio se perdía.
+     * El login NO revisa este valor: un usuario desactivado solo queda marcado.
+     */
+    @Column(name = "activo")
+    @Schema(description = "Indica si el usuario está activo en el panel", example = "true")
+    private Boolean activo = true;
 }

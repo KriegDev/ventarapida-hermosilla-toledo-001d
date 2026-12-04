@@ -28,4 +28,11 @@ public class UsuarioRequest {
     @NotBlank(message = "Debe indicar un rol")
     @Schema(description = "Nombre del rol", example = "Vendedor")
     private String rol;
+
+    /**
+     * Estado del usuario. Si no viene, en la creación queda activo y en la
+     * modificación se conserva el valor que ya tenía.
+     */
+    @Schema(description = "Indica si el usuario está activo", example = "true")
+    private Boolean activo;
 }

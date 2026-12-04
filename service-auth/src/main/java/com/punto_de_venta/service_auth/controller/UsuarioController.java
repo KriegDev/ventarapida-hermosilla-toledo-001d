@@ -86,6 +86,8 @@ public class UsuarioController {
         usuario.setNombreUsuario(peticion.getNombreUsuario());
         usuario.setContrasena(passwordEncoder.encode(peticion.getContrasena()));
         usuario.setRol(rol);
+        // Si el panel no manda el estado, el usuario nuevo queda activo.
+        usuario.setActivo(peticion.getActivo() == null || peticion.getActivo());
 
         return ResponseEntity.ok(aDTO(usuarioRepository.save(usuario)));
     }
@@ -121,6 +123,12 @@ public class UsuarioController {
         usuario.setNombreUsuario(peticion.getNombreUsuario());
         usuario.setRol(rol);
 
+        // El panel manda "activo" al activar o desactivar; si no viene, se
+        // conserva el estado actual.
+        if (peticion.getActivo() != null) {
+            usuario.setActivo(peticion.getActivo());
+        }
+
         if (peticion.getContrasena() != null && !peticion.getContrasena().isBlank()) {
             usuario.setContrasena(passwordEncoder.encode(peticion.getContrasena()));
         }
@@ -144,6 +152,8 @@ public class UsuarioController {
     }
 
     private UsuarioDTO aDTO(Usuario usuario) {
-        return new UsuarioDTO(usuario.getId(), usuario.getNombreUsuario(), usuario.getRol());
+        // Un usuario antiguo puede tener el campo en null: se muestra activo.
+        Boolean activo = usuario.getActivo() == null || usuario.getActivo();
+        return new UsuarioDTO(usuario.getId(), usuario.getNombreUsuario(), usuario.getRol(), activo);
     }
 }
