@@ -17,6 +17,11 @@ public class CategoriaService {
 
     @Transactional
     public Categoria crearCategoria(Categoria categoria){
+        // El id lo asigna la base de datos. Si llega uno desde el navegador,
+        // Spring Data lo toma como un registro ya existente y hace un UPDATE
+        // (merge) en vez de un INSERT, lo que termina en el error
+        // "Row was already updated or deleted by another transaction".
+        categoria.setId(null);
         return categoriaRepository.save(categoria);
     }
 
